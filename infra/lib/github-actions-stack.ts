@@ -1,7 +1,12 @@
 import * as cdk from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import { Construct } from 'constructs';
-import { GitHubActionsRoles, createCdkBootstrapAssumeRoleStatement } from '@nagiyu/infra-common';
+import {
+  GitHubActionsRoles,
+  createCdkBootstrapAssumeRoleStatement,
+  getEcrRepositoryArn,
+  getEcrRepositoryName,
+} from '@nagiyu/infra-common';
 import { service } from './service';
 
 /**
@@ -22,8 +27,8 @@ export interface GitHubActionsStackProps extends cdk.StackProps {
  *
  * 権限は、デプロイが実際に使う操作を、このサービスの資材に絞って付ける。
  * CDK のデプロイは bootstrap のロールを引き受けて行い、そのほかに
- * スタックの出力の読み取り・public ECR へのログインを、ロールで直接行う。
- * イメージの push など、アプリのスタックに依る権限は、サービスの側で足す。
+ * イメージの push・ECS のサービスの安定待ち (prod)・スタックの出力の読み取り・
+ * public ECR へのログインを、ロールで直接行う。
  */
 export class GitHubActionsStack extends cdk.Stack {
   public readonly roles: GitHubActionsRoles;
@@ -42,11 +47,45 @@ export class GitHubActionsStack extends cdk.Stack {
       environment,
       policyStatements: [
         createCdkBootstrapAssumeRoleStatement(),
+        // ECR のログインのトークンは、リポジトリを絞れない
+        new iam.PolicyStatement({
+          actions: ['ecr:GetAuthorizationToken'],
+          resources: ['*'],
+        }),
+        new iam.PolicyStatement({
+          // docker push は、層を上げたあとにマニフェストを HEAD で確かめるため、BatchGetImage も要る
+          actions: [
+            'ecr:BatchCheckLayerAvailability',
+            'ecr:BatchGetImage',
+            'ecr:InitiateLayerUpload',
+            'ecr:UploadLayerPart',
+            'ecr:CompleteLayerUpload',
+            'ecr:PutImage',
+          ],
+          resources: [
+            getEcrRepositoryArn(
+              cdk.Aws.REGION,
+              cdk.Aws.ACCOUNT_ID,
+              getEcrRepositoryName(service.serviceName, environment)
+            ),
+          ],
+        }),
+        // prod は、新しいタスク定義を CDK で載せたあと、このサービス専用のクラスターの中のサービスが安定するまで待つ。
+        // ロールのスタックは dev と prod で共通なので、dev のロールにも付く (dev にはこのサービスが無い)
+        new iam.PolicyStatement({
+          actions: ['ecs:DescribeServices'],
+          resources: [
+            `arn:${cdk.Aws.PARTITION}:ecs:${cdk.Aws.REGION}:${cdk.Aws.ACCOUNT_ID}:service/nagiyu-root-cluster-${environment}/nagiyu-root-service-${environment}`,
+          ],
+        }),
+        // ECR のスタック (NagiyuPortal*) と、CloudFront ほかのスタック (NagiyuRoot*) の出力を読む。
+        // NagiyuRoot* のスタックは、すべてこのサービスのもの
         new iam.PolicyStatement({
           actions: ['cloudformation:DescribeStacks'],
-          resources: [
-            `arn:${cdk.Aws.PARTITION}:cloudformation:${cdk.Aws.REGION}:${cdk.Aws.ACCOUNT_ID}:stack/${service.stackPrefix}*/*`,
-          ],
+          resources: [service.stackPrefix, 'NagiyuRoot'].map(
+            (prefix) =>
+              `arn:${cdk.Aws.PARTITION}:cloudformation:${cdk.Aws.REGION}:${cdk.Aws.ACCOUNT_ID}:stack/${prefix}*/*`
+          ),
         }),
         // public ECR の認証は、資材を持たない (匿名の pull の枠をアカウントの枠に替えるだけ)
         new iam.PolicyStatement({
