@@ -1,0 +1,10 @@
+{
+  "extends": "@nagiyu/tsconfig/web.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  // infra/ は別の npm プロジェクトで、型の検査は infra 側のビルドが行う。exclude は継承元の分も書き直す
+  "exclude": ["node_modules", "playwright.config.ts", "tests/e2e", "infra"]
+}
