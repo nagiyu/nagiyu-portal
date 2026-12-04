@@ -1,5 +1,8 @@
 # 文書は prettier にかけない。表記は nagiyu-platform の表記規約で揃えており、prettier の整形とぶつかるため
 *.md
+# 記事とそのテスト用の記事は、アプリの一部で、nagiyu-platform にいたときから整形を検査している。文書ではないので、検査を続ける
+!src/content/**/*.md
+!fixtures/**/*.md
 
 # infra/ は別の npm プロジェクトで、整形の検査は infra 側の format:check が行う
 infra/
