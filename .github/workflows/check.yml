@@ -1,11 +1,12 @@
 name: check
 
-# develop と master に入る前に、infra/ を確かめる。
+# integration/**・develop・master に入る前に、アプリの lint・整形・テスト・ビルド・内部リンクと、Docker のビルドと、E2E を確かめる。
 # infra/ は別の npm プロジェクトなので、ジョブを分けて、lint・整形・ビルドと CDK のテンプレートが合成できるかを確かめる。
-# アプリの検査 (lint・整形・テスト・ビルド・Docker のビルド・E2E) は、アプリの置き方に依るので、サービスの側で足す
+# integration/** 向けは Fast、それ以外は Full とし、向き先のブランチで出し分ける。出し分けるのは、ユニットテストのカバレッジの検査と E2E のデバイスだけ。
+# 中身は nagiyu-platform の「サービスの PR 検証」の「Fast と Full の出し分け」に従う
 on:
   pull_request:
-    branches: [develop, master]
+    branches: ['integration/**', develop, master]
 
 permissions:
   contents: read
@@ -16,6 +17,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    # E2E と同じ OS・Node で検査するため、共通イメージの上で動かす
+    container:
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
+
+    # コンテナのジョブでは run の既定のシェルが sh になり、bash の構文が通らない
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      # integration/** 向け (Fast) はテストだけ、それ以外 (Full) はカバレッジのしきい値つきで流す
+      TEST_SCRIPT: ${{ startsWith(github.base_ref, 'integration/') && 'test' || 'test:coverage' }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      # ビルド後の出力を prettier が拾わないよう、ビルドより前に流す。
+      # lint が落ちても後続を流し、1 回の run で全部の結果が見えるようにする
+      - run: npm run lint
+      - if: success() || failure()
+        run: npm run format:check
+      # Full では、カバレッジのしきい値 (jest.config.ts) を下回ると、ここで落ちる
+      - if: success() || failure()
+        run: npm run "$TEST_SCRIPT"
+      - if: success() || failure()
+        run: npm run build
+      # 記事と画面のあいだのリンク切れを、デプロイの前に見つける
+      - if: success() || failure()
+        run: npm run check:internal-links
+
   infra:
     runs-on: ubuntu-latest
 
@@ -36,9 +70,114 @@ jobs:
         run: npm run format:check
       - if: success() || failure()
         run: npm run build
-      # AWS の認証なしで合成できる
+      # AWS の認証なしで合成できる。ECR のイメージを指すスタックは IMAGE_TAG が無いと合成できないので、ダミーを渡す
       - if: success() || failure()
+        env:
+          IMAGE_TAG: synth
         run: |
           npm run synth -- --context env=dev --quiet
           npm run synth -- --context env=prod --quiet
 
+  docker-build:
+    runs-on: ubuntu-latest
+
+    # 他の検査と同じ実行環境で確かめるため、共通イメージの上で動かす。docker のデーモンはランナーのものを使う
+    container:
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
+
+    defaults:
+      run:
+        shell: bash
+
+    # public ECR へのログインに、PR 用のロールを引き受けるため
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get version from package.json
+        id: get-version
+        run: echo "app-version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      # 匿名の pull の枠は送信元の IP ごとで、共有のランナーでは他者に使い切られるため、ログインしてアカウントの枠を使う
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PR_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - uses: nagiyu/nagiyu-workflows/.github/actions/build-docker-image@v0.7.0
+        with:
+          dockerfile: Dockerfile
+          image-tag: portal-check
+          build-args: APP_VERSION=${{ steps.get-version.outputs.app-version }}
+
+  e2e:
+    name: e2e (${{ matrix.project }})
+    runs-on: ubuntu-latest
+
+    # ブラウザと OS の依存を実行のたびに apt で取ると、ランナーの置き場所で数十分止まるため、前もって入れたイメージの上で動かす。
+    # WebKit は使うデバイスのジョブだけに入れる
+    container:
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:${{ startsWith(matrix.project, 'webkit-') && 'webkit' || 'chromium' }}-v3
+
+    defaults:
+      run:
+        shell: bash
+
+    strategy:
+      # 1 デバイスの失敗で他のデバイスの結果とレポートが失われないようにする
+      fail-fast: false
+      matrix:
+        # integration/** 向け (Fast) は chromium-mobile だけ、それ以外 (Full) は 3 デバイス
+        project: ${{ fromJSON(startsWith(github.base_ref, 'integration/') && '["chromium-mobile"]' || '["chromium-mobile","chromium-desktop","webkit-mobile"]') }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run build
+
+      # イメージのブラウザは Playwright の版ごとに置き場所が決まる。ずれるとテストがブラウザを見つけられず、原因が分かりにくい落ち方をするため、先に確かめる
+      - name: Verify Playwright version matches CI image
+        env:
+          BROWSER: ${{ startsWith(matrix.project, 'webkit-') && 'webkit' || 'chromium' }}
+        run: |
+          set -euo pipefail
+
+          # --dry-run は、インストールされた @playwright/test が要求するブラウザの置き場所を、取得せずに出力する
+          locations="$(npx playwright install --dry-run "$BROWSER" | sed -n 's/^ *Install location: *//p')"
+          if [[ -z "$locations" ]]; then
+            echo "::error::Playwright が要求するブラウザの置き場所を読み取れませんでした"
+            exit 1
+          fi
+
+          missing=0
+          while IFS= read -r location; do
+            if [[ ! -d "$location" ]]; then
+              echo "::error::${location} がイメージにありません。イメージの Playwright と package.json の @playwright/test の版がずれています。@playwright/test の版を、イメージの版にそろえてください。"
+              missing=1
+            fi
+          done <<< "$locations"
+          exit "$missing"
+
+      # デバイスの絞り込みは、共通の Playwright 設定が PROJECT 環境変数で行う
+      - name: Run Playwright tests
+        env:
+          CI: true
+          PROJECT: ${{ matrix.project }}
+        run: npm run test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: playwright-report/
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-${{ matrix.project }}
+          path: test-results/
+          retention-days: 30
