@@ -89,12 +89,29 @@ jobs:
       run:
         shell: bash
 
+    # public ECR へのログインに、PR 用のロールを引き受けるため
+    permissions:
+      contents: read
+      id-token: write
+
     steps:
       - uses: actions/checkout@v4
-      - name: Build Docker image
-        run: |
-          APP_VERSION=$(node -p "require('./package.json').version")
-          docker build --build-arg "APP_VERSION=$APP_VERSION" -t portal-check -f Dockerfile .
+
+      - name: Get version from package.json
+        id: get-version
+        run: echo "app-version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      # 匿名の pull の枠は送信元の IP ごとで、共有のランナーでは他者に使い切られるため、ログインしてアカウントの枠を使う
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PR_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - uses: nagiyu/nagiyu-workflows/.github/actions/build-docker-image@v0.7.0
+        with:
+          dockerfile: Dockerfile
+          image-tag: portal-check
+          build-args: APP_VERSION=${{ steps.get-version.outputs.app-version }}
 
   e2e:
     name: e2e (${{ matrix.project }})
