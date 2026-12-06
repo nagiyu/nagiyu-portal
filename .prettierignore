@@ -4,5 +4,6 @@
 !src/content/**/*.md
 !fixtures/**/*.md
 
-# infra/ は別の npm プロジェクトで、整形の検査は infra 側の format:check が行う
+# infra/ と capture/ は別の npm プロジェクトで、整形の検査はそれぞれの format:check が行う
 infra/
+capture/

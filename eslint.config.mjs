@@ -7,6 +7,6 @@ export default defineConfig([
   ...base,
   ...next,
   noRestrictedMui,
-  // infra/ は別の npm プロジェクトで、lint は infra 側が行う
-  globalIgnores(['infra/']),
+  // infra/ と capture/ は別の npm プロジェクトで、lint はそれぞれの側が行う
+  globalIgnores(['infra/', 'capture/']),
 ]);
