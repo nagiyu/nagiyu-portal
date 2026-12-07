@@ -12,6 +12,8 @@ Portal は、nagiyu.com のルートドメインで公開する技術メディ�
 | `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト |
 | `capture/` | 画面の仕様 (`docs/specs/screen/`) に載せるスクリーンショットを撮る仕組み。ルートとは別の npm プロジェクト |
 | `docs/` | 要件と仕様 |
+| `.claude/skills/` | Claude のスキル。`exploratory-test` は探索的テストの、Portal に固有の部分 (起動の手順と勘所) |
+| `.github/workflows/weekly-exploratory-test.yml` | 探索的テストの Issue を週に 1 本立て、ラベル `claude` で Issue の窓口を呼ぶ |
 
 ## 開発
 
