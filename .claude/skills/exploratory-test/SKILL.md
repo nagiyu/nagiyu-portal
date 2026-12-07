@@ -37,6 +37,11 @@ Node は `.nvmrc` の版 (26) が要る。コンテナの既定の Node では�
 - 記事の描画の不具合は CSS (MarkdownContent の sx) に集中している。はみ出しを `document.documentElement.scrollWidth` で見られる (`html` や `body` に `overflow-x: hidden` は無い)。併せて要素ごとの右端 (`getBoundingClientRect().right`) も測ると、はみ出している要素まで特定できる。閉じたドロワーの Paper は画面の外に置かれているので、測定から除く。
 - dev (https://dev.nagiyu.com) は認証不要で、ローカルと見比べられる。
 - 390px で問題が出なくても、320px で出ることがある。はみ出しは 320px でも測る。
+- はみ出しは、`load` のあと 1 秒ほど待ってから測る。読み込み直後は値が揺れる。要素ごとの右端を測るときは、祖先に `overflow-x: auto` や `hidden` がある要素 (横にスクロールする表やコードブロックの中身) も除く。
+- 全ページが記事の Markdown から作る静的なページで、API は `/api/health` だけ。ロールも入力フォームも無い。
+- Header・Footer・Link・法務の文書 (LegalSections)・404 の表示は、`@nagiyu/ui` から来る。原因がそこにあれば、起票先は nagiyu-ui。
+- アクセシビリティは、`devDependencies` にある `@axe-core/playwright` で検査できる。`next dev` では、右下の Next.js Dev Tools のボタンが Tab の順と axe の結果に入る。本番には出ないので除いて考える。
+- dev (https://dev.nagiyu.com) をローカルの chromium から開くときは、コンテナのプロキシ (`HTTPS_PROXY`) を chromium の `proxy` に渡し、証明書は `NODE_EXTRA_CA_CERTS` に `/root/.ccr/ca-bundle.crt` を置く。
 
 ### 勘所の足し方
 
