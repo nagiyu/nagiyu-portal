@@ -6,9 +6,10 @@ sources:
   - src/components/ArticleCardLink.tsx
   - src/lib/breadcrumb.ts
   - src/lib/content.ts
+  - src/lib/rehypeScrollableFocus.ts
   - src/lib/jsonLd.ts
   - src/lib/author.ts
-sources_hash: 832308547353a01495b6a68f13cb052e6c038484d3575a4c2e6b9be6dac3b98b
+sources_hash: 950eab63b82ccdf10bac6c9d5fd2dd36151e2cfbc259b2621afdbc19d3d378bb
 ---
 
 # 記事詳細画面
@@ -41,6 +42,7 @@ sources_hash: 832308547353a01495b6a68f13cb052e6c038484d3575a4c2e6b9be6dac3b98b
 - 読了目安は「約 N 分」。本文から HTML タグと空白を除いた文字数を 500 で割り、切り上げる。最小は 1 分
 - 関連記事は、タグが 1 つ以上同じ記事のうち、同じタグの数が多い順 (同数なら公開日が新しい順) に 3 件。自分自身は除く。該当がなければ「関連記事」の枠ごと出さない。カードは全体が記事へのリンクで、「記事を読む」の案内は付かない
 - 本文の見た目 (見出し、表、コード、画像など) は `MarkdownContent` が決める。表は表の中で横にスクロールし、ページ幅を広げない
+- 本文の表とコードブロックは、Tab でフォーカスが止まる (`tabindex="0"`)。はみ出して横にスクロールするときに、キーボードだけでスクロールできるようにするためで、はみ出していないものにも付く
 - パンくずの項目 (名前とパス) は 1 つの並びから作り、画面と、構造化データ (JSON-LD) の `BreadcrumbList` の両方に使う。JSON-LD の URL は `https://nagiyu.com` を前置した絶対 URL
 - 長い題名はパンくずの中で折り返し、スマホでもページ幅を広げない
 - `BlogPosting` の構造化データ (JSON-LD) も埋め込む

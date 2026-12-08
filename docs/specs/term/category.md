@@ -4,7 +4,7 @@ sources:
   - src/app/tech/page.tsx
   - src/app/tech/[slug]/page.tsx
   - src/lib/redirects.ts
-sources_hash: b15875edf5e55caac961c4b488aeb1a943e869f529e15b8092ac53fc3053b94f
+sources_hash: e840c2ac6e388b4b44d23983d329e72bad1be848f40db202e6fde3c37df87fb8
 ---
 
 # カテゴリ
