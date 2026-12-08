@@ -5,6 +5,8 @@ import * as ssm from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
 import { SSM_PARAMETERS, importSharedVpc } from '@nagiyu/infra-common';
 
+const CLOUDFRONT_ORIGIN_FACING_PREFIX_LIST_ID = 'pl-3b927c52';
+
 export interface AlbStackProps extends cdk.StackProps {
   environment: string;
 }
@@ -29,11 +31,14 @@ export class AlbStack extends cdk.Stack {
       allowAllOutbound: true,
     });
 
-    // Allow HTTP from anywhere
+    // 受信は CloudFront のオリジン向けの IP だけに絞り、CloudFront を経由しない直接アクセスを ALB の手前で落とす。
+    // PR の CI は AWS の認証なしで合成するため、マネージドプレフィックスリストを名前で引けず、ID を直に持つ。
+    // ID はリージョンごとに違い、これは us-east-1 の com.amazonaws.global.cloudfront.origin-facing のもの。
+    // ALB は IPv4 だけなので、IPv6 のリストは要らない
     albSecurityGroup.addIngressRule(
-      ec2.Peer.anyIpv4(),
+      ec2.Peer.prefixList(CLOUDFRONT_ORIGIN_FACING_PREFIX_LIST_ID),
       ec2.Port.tcp(80),
-      'Allow HTTP from anywhere'
+      'Allow HTTP from CloudFront origin-facing servers only'
     );
 
     // Create Application Load Balancer
@@ -66,9 +71,11 @@ export class AlbStack extends cdk.Stack {
     });
 
     // Create Listener
+    // open の既定 (true) は、セキュリティグループに 0.0.0.0/0 からの受信を足し、上の絞り込みを無効にする
     this.listener = this.loadBalancer.addListener('HttpListener', {
       port: 80,
       protocol: elbv2.ApplicationProtocol.HTTP,
+      open: false,
       defaultAction: elbv2.ListenerAction.forward([this.targetGroup]),
     });
 
