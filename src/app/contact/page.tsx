@@ -93,7 +93,12 @@ export default function ContactPage() {
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
           バグ報告・機能要望・技術的な議論は{' '}
-          <Link href={GITHUB_ISSUES_URL} target="_blank" rel="noopener noreferrer">
+          <Link
+            href={GITHUB_ISSUES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            underline="always"
+          >
             GitHub Issues
           </Link>{' '}
           でも受け付けています。コードレベルの詳細なやりとりに適しています。
