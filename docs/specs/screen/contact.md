@@ -3,7 +3,7 @@ sources:
   - src/app/contact/page.tsx
   - src/lib/contact.ts
   - src/lib/pageMetadata.ts
-sources_hash: 2b1b1a62e54a71df659d906299953f8568b0d62402a31130a1e72e4888975202
+sources_hash: 30eebfbe264a391b30365d0a3ef16b2db9646ba9f18fd2338a6735a4902a17e3
 ---
 
 # お問い合わせ画面
