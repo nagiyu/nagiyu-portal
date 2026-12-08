@@ -88,7 +88,7 @@ export default function ContactPage() {
           borderColor: 'grey.400',
         }}
       >
-        <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 600 }}>
+        <Typography variant="subtitle2" component="h2" gutterBottom sx={{ fontWeight: 600 }}>
           技術者の方へ
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>

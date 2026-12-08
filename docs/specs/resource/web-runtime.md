@@ -7,7 +7,7 @@ sources:
   - Dockerfile
   - .github/workflows/deploy.yml
   - src/app/layout.tsx
-sources_hash: 90156864e4c3b950b6b53c61033bc6c454b5a9b1a7ca495821402afc3cf0fe7b
+sources_hash: 38e8e47c079edd6b7d96a5c9a6714b0aa0a2806791e860b5f3eae47cc904179c
 ---
 
 # Web の実行環境
@@ -77,13 +77,16 @@ Next.js の Web を動かす実行環境。dev は Lambda 関数 (Function URL)�
 | 項目 | 値 |
 |---|---|
 | 配置するサブネット | VPC のパブリックサブネット |
-| ALB の受信 | 任意の IPv4 から TCP 80 |
+| ALB の受信 | CloudFront のオリジン向けのマネージドプレフィックスリスト (`com.amazonaws.global.cloudfront.origin-facing`、us-east-1 では `pl-3b927c52`) から TCP 80 だけ |
 | リスナー | HTTP 80。ターゲットグループへ転送する (既定のアクション) |
 | ターゲットグループのポート・プロトコル | 3000、HTTP。ターゲットの種類は IP |
 | ターゲットのヘルスチェック | `/api/health` ([システム系の API](../api/system.md))、HTTP |
 | ヘルスチェックの間隔・タイムアウト | 30 秒・5 秒 |
 | 正常・異常と判断する連続回数 | 2 回・2 回 |
 | 登録解除の待ち (`deregistrationDelay`) | 30 秒 |
+
+- ALB の受信を CloudFront に絞るのは、CloudFront で付けるレスポンスヘッダや HTTPS を通らずに、ALB へ直接届くのを防ぐため
+- プレフィックスリストは、ID を直に持つ。PR の CI が AWS の認証なしで合成するため、名前で引けない
 
 ### prod: ECS クラスター
 
