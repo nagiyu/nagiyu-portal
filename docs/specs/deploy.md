@@ -5,7 +5,7 @@ sources:
   - infra/lib/cloudfront-stack.ts
   - infra/lib/github-actions-stack.ts
   - .github/workflows/deploy.yml
-sources_hash: 9d9ac0eb2e01e1fd09898f37844630be1915733cf35b2a57304d168b2341c003
+sources_hash: 2ef14412db7f73e875992c9b742fdc29e7b195210bb9dd1b8ab1850936b64afa
 ---
 
 # Portal のデプロイ先
@@ -62,15 +62,16 @@ dev の CloudFront スタックは、共通の CloudFront の基底スタック�
 
 | 項目 | 内容 |
 |---|---|
-| トリガー | develop・`integration/**`・master への push (文書・テスト・画面の撮影の仕組み・検査のワークフローなど、デプロイする資材に関わらないものだけの変更では走らない。記事の Markdown はイメージに入るので、変われば走る)。手動実行 (環境と、差分を見るだけ (`diff`) かデプロイまで行う (`deploy`) かを選ぶ) |
+| トリガー | develop・`integration/**`・master への push (文書・テスト・画面の撮影の仕組み・検査のワークフローなど、デプロイする資材に関わらないものだけの変更では走らない。記事の Markdown はイメージに入るので、変われば走る)。手動実行 (環境と、差分を見るだけ (`diff`) かデプロイまで行う (`deploy`) かを選ぶ。dev へデプロイするときは、対象の PR 番号と、ロックを持ち越すかを渡す。デプロイせずに、ロックを持ち越しに付け替えるだけ (`hold-only`) も選べる) |
 | デプロイ先の環境 | 手動実行は選んだ環境。master への push は prod、それ以外の push は dev |
 | AWS の認証 | デプロイ先の環境と同じ名前の GitHub Environment の変数 `AWS_ROLE_ARN` のロール |
-| 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
+| 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す。dev のロックの判定と書き込みも、この直列化の中で行う |
+| dev の排他 | dev へのデプロイは、ロックで、ほかのブランチのデプロイと排他する (下の「dev のロック」) |
 | イメージのタグ | コミットの SHA |
 
 ```mermaid
 flowchart TD
-    A[diff<br/>全スタックの差分] --> B[infrastructure-ecr<br/>ロール + ECR]
+    A[diff<br/>dev のロック・全スタックの差分] --> B[infrastructure-ecr<br/>ロール + ECR]
     B --> C[build<br/>イメージを push]
     C --> D{環境}
     D -->|dev| E[Lambda と CloudFront をデプロイ]
@@ -82,13 +83,27 @@ flowchart TD
 
 | ジョブ | 内容 |
 |---|---|
-| `diff` | 全スタックの `cdk diff` をログに残す。手動実行で `diff` を選んだときは、ここで終わる |
+| `diff` | dev へデプロイするときは、先にロックを取る (下の「dev のロック」)。全スタックの `cdk diff` をログに残す。手動実行で `diff` を選んだときは、ここで終わる |
 | `infrastructure-ecr` | `NagiyuPortalGitHubActions{Env}` と `NagiyuPortalEcr{Env}` をデプロイする。ロールに足した権限が、同じ実行の後続のジョブから効くよう、ロールのスタックを先に置く |
 | `build` | ECR のスタックの出力からリポジトリを取り出し、イメージをビルドして push する。ビルド引数に、版 (`APP_VERSION`) とデプロイ先の環境名 (`NAGIYU_ENV`) を渡す |
 | `infrastructure-app` | dev は Lambda と CloudFront のスタックをデプロイする。prod は Cluster・ALB・Service・CloudFront のスタックをデプロイし、ECS サービスが安定するまで待つ |
-| `verify` | CloudFront のスタックの出力からディストリビューションのドメイン名を取り出し、そのドメインの `/api/health` が 200 を返すまで確かめる。環境の独自ドメインではなく CloudFront のドメインを叩く |
+| `verify` | CloudFront のスタックの出力からディストリビューションのドメイン名を取り出し、そのドメインの `/api/health` が 200 を返すまで確かめる。環境の独自ドメインではなく CloudFront のドメインを叩く。dev では、載せたブランチとコミットを、ロックの置き場の `nagiyu-portal/current` に書く |
 
 CloudFront のキャッシュ削除は行わない。
+
+### dev のロック
+
+dev へのデプロイ (push と、手動実行の `deploy`) と、手動実行の `hold-only` では、`diff` の初めに nagiyu-workflows の dev のロックの部品を呼ぶ。ロックの置き場は dev のアカウントの S3 バケット `nagiyu-dev-lock` で、キーの形と部品の振る舞いは [nagiyu-workflows の dev のロック](https://github.com/nagiyu/nagiyu-workflows/blob/develop/docs/dev-lock.md) にある。手動実行の `diff` と、prod へのデプロイでは、ロックを使わない。
+
+| 場面 | 振る舞い |
+|---|---|
+| push で、先頭のコミットをマージコミットに持つ PR を引けない | デプロイせずに、成功で終わる (`diff` の後続のジョブは走らない) |
+| ほかのブランチのロックがある | 持ち主を警告に出し、差分を取らずに `diff` が成功で終わる。後続のジョブは走らず、デプロイしない。ロックが消えたら、手動実行で流し直す |
+| 手動実行 | 渡した PR 番号をロックの持ち主にし、実行したブランチの最新を載せる。持ち越しを選ぶと、ロックのキーを `pr-{PR 番号}.hold` にする |
+| 手動実行の `hold-only` | 渡した PR 番号のロックを、持ち越し (`pr-{PR 番号}.hold`) に付け替えるだけで、差分もデプロイも行わない。`mode` は見ない。環境が dev でなければ失敗する |
+| develop で走る | ロックを取る前に、マージ元の integration のロックを、持ち越しを含めてすべて消す |
+
+ロックへの読み書きは、dev のロール (`nagiyu-portal-github-actions-dev`) で行う。権限はロックのバケットのポリシーが与えるので、ロールのスタックには足さない ([dev のロックの置き場](https://github.com/nagiyu/nagiyu-shared-infra/blob/develop/docs/specs/resource/dev-lock.md))。
 
 ## 理由
 
