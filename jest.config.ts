@@ -19,7 +19,8 @@ const config: Config = {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
   // Exclude E2E tests from Jest (they use Playwright)
-  testPathIgnorePatterns: ['/node_modules/', '/e2e/'],
+  // capture/ と docs-site/ は別の npm プロジェクトで、テストはそれぞれの側が行う
+  testPathIgnorePatterns: ['/node_modules/', '/e2e/', '<rootDir>/capture/', '<rootDir>/docs-site/'],
   // Exclude build artifacts from module scanning
   modulePathIgnorePatterns: ['<rootDir>/.next/'],
   // Common coverage settings

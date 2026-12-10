@@ -5,7 +5,7 @@ sources:
   - src/components/AboutTimeline.tsx
   - src/components/AboutPolicy.tsx
   - src/lib/pageMetadata.ts
-sources_hash: 2a908109161645ca34e25bd708e7368b657bc965beeccc3d81e10a499c3db247
+sources_hash: 08e55097e6663145cf693ead448c00cb04b2a809a85240db17ad801f6afc6468
 ---
 
 # About 画面

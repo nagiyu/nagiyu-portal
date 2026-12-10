@@ -143,7 +143,11 @@ export default function AboutPage() {
           による広告配信のみです。
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          詳細は<Link href="/privacy">プライバシーポリシー</Link>をご確認ください。
+          詳細は
+          <Link href="/privacy" underline="always">
+            プライバシーポリシー
+          </Link>
+          をご確認ください。
         </Typography>
       </Box>
     </Container>

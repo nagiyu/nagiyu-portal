@@ -88,12 +88,17 @@ export default function ContactPage() {
           borderColor: 'grey.400',
         }}
       >
-        <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 600 }}>
+        <Typography variant="subtitle2" component="h2" gutterBottom sx={{ fontWeight: 600 }}>
           技術者の方へ
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
           バグ報告・機能要望・技術的な議論は{' '}
-          <Link href={GITHUB_ISSUES_URL} target="_blank" rel="noopener noreferrer">
+          <Link
+            href={GITHUB_ISSUES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            underline="always"
+          >
             GitHub Issues
           </Link>{' '}
           でも受け付けています。コードレベルの詳細なやりとりに適しています。

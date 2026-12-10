@@ -2,7 +2,7 @@
 sources:
   - src/lib/content.ts
   - src/components/HomeFeaturedSection.tsx
-sources_hash: 26170ce2730547dca33b6e34b9bc548e881682be14ec06f0e6acfd1329733894
+sources_hash: f57a9f0571feabb7fff37f7b178434b25575e5d091394cd1071db21edbc61855
 ---
 
 # 特集記事

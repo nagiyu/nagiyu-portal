@@ -6,6 +6,7 @@ import remarkGfm from 'remark-gfm';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
 import DOMPurify from 'isomorphic-dompurify';
+import rehypeScrollableFocus from '@/lib/rehypeScrollableFocus';
 import type { Article, ArticleMeta } from '@/types/content';
 
 const ERROR_MESSAGES = {
@@ -32,6 +33,7 @@ async function markdownToHtml(markdown: string): Promise<string> {
   const result = await remark()
     .use(remarkGfm)
     .use(remarkRehype)
+    .use(rehypeScrollableFocus)
     .use(rehypeStringify)
     .process(markdown);
   return DOMPurify.sanitize(result.toString());
