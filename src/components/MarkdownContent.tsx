@@ -1,4 +1,26 @@
 import { Box, type SxProps, type Theme } from '@mui/material';
+import { grey } from '@mui/material/colors';
+
+/**
+ * 横にスクロールできることを、はみ出している側の端に出す影で示す背景
+ *
+ * local の覆いがスクロール端で影を隠す。覆いは要素の背景と同じ色で塗る必要があるため、背景の色ごと指定する
+ */
+function scrollShadow(color: string) {
+  return {
+    backgroundColor: color,
+    backgroundRepeat: 'no-repeat',
+    backgroundAttachment: 'local, local, scroll, scroll',
+    backgroundPosition: 'left center, right center, left center, right center',
+    backgroundSize: '24px 100%, 24px 100%, 12px 100%, 12px 100%',
+    backgroundImage: [
+      `linear-gradient(to right, ${color} 30%, transparent)`,
+      `linear-gradient(to left, ${color} 30%, transparent)`,
+      'radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.28), transparent)',
+      'radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.28), transparent)',
+    ].join(', '),
+  };
+}
 
 const DEFAULT_CONTENT_SX: SxProps<Theme> = {
   '& h1': { typography: 'h4', mt: 3, mb: 1 },
@@ -43,25 +65,14 @@ const DEFAULT_CONTENT_SX: SxProps<Theme> = {
   // 表の中のコードは単語の途中で割れると読めないため、折り返さず表の横スクロールに任せる
   '& td > code, & th > code': { overflowWrap: 'normal' },
   // 表は表の中で横スクロールさせ、ページ幅を広げない
-  // 横スクロールできることを、はみ出している側の端に出す影で示す（local の覆いがスクロール端で影を隠す）
+  // 覆いの色は面の色にそろえ、ダークテーマでも覆いが浮かない
   '& table': {
     display: 'block',
     maxWidth: '100%',
     overflowX: 'auto',
     mb: 2,
     borderCollapse: 'collapse',
-    // 覆いの色と同じ面の色にそろえ、ダークテーマでも覆いが浮かない
-    backgroundColor: 'var(--color-bg-surface)',
-    backgroundRepeat: 'no-repeat',
-    backgroundAttachment: 'local, local, scroll, scroll',
-    backgroundPosition: 'left center, right center, left center, right center',
-    backgroundSize: '24px 100%, 24px 100%, 12px 100%, 12px 100%',
-    backgroundImage: [
-      'linear-gradient(to right, var(--color-bg-surface) 30%, transparent)',
-      'linear-gradient(to left, var(--color-bg-surface) 30%, transparent)',
-      'radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.28), transparent)',
-      'radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.28), transparent)',
-    ].join(', '),
+    ...scrollShadow('var(--color-bg-surface)'),
   },
   // 見出し行の背景は半透明にし、表の背景に出すスクロール影を隠さない
   '& th, & td': {
@@ -75,12 +86,14 @@ const DEFAULT_CONTENT_SX: SxProps<Theme> = {
     minWidth: '8em',
   },
   '& th': { bgcolor: 'action.hover', fontWeight: 700 },
+  // コードブロックも表と同じく、横にスクロールできることを端の影で示す
+  // サーバーコンポーネントから渡すため、テーマを受け取る関数ではなく色の値で指定する
   '& pre': {
-    bgcolor: 'grey.100',
     p: 2,
     borderRadius: 1,
     overflow: 'auto',
     mb: 2,
+    ...scrollShadow(grey[100]),
   },
   // 図解画像のはみ出し防止
   '& img': {
