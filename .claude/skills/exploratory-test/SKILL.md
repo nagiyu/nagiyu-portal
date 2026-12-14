@@ -41,7 +41,8 @@ Node は `.nvmrc` の版 (26) が要る。コンテナの既定の Node では�
 - 全ページが記事の Markdown から作る静的なページで、API は `/api/health` だけ。ロールも入力フォームも無い。
 - Header・Footer・Link・法務の文書 (LegalSections)・404 の表示は、`@nagiyu/ui` から来る。原因がそこにあれば、起票先は nagiyu-ui。
 - アクセシビリティは、`devDependencies` にある `@axe-core/playwright` で検査できる。`next dev` では、右下の Next.js Dev Tools のボタンが Tab の順と axe の結果に入る。本番には出ないので除いて考える。
-- dev (https://dev.nagiyu.com) をローカルの chromium から開くときは、コンテナのプロキシ (`HTTPS_PROXY`) を chromium の `proxy` に渡し、証明書は `NODE_EXTRA_CA_CERTS` に `/root/.ccr/ca-bundle.crt` を置く。
+- dev (https://dev.nagiyu.com) をローカルの chromium から開くときは、コンテナのプロキシ (`HTTPS_PROXY`) を chromium の `proxy` に渡し、証明書は `NODE_EXTRA_CA_CERTS` に `/root/.ccr/ca-bundle.crt` を置く。`proxy` には `bypass: 'localhost,127.0.0.1'` も付ける。付けないと、ローカルのページへのアクセスもプロキシを通って別物になり、axe やはみ出しの測定が偽の結果を出す。
+- `next dev` のフッターの版は `v1.0.0` になる (`APP_VERSION` が無いときの既定値)。dev の版と違っても不具合ではない。
 
 ### 勘所の足し方
 
