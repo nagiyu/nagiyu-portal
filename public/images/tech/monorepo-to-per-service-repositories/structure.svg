@@ -1,53 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif" font-size="15">
-  <rect width="480" height="600" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="624" viewBox="0 0 480 624" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif" font-size="15">
+  <rect width="480" height="624" fill="#ffffff"/>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
     <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
   </defs>
 
   <!-- 統括 -->
-  <rect x="16" y="16" width="448" height="96" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="16" y="16" width="448" height="120" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
   <text x="32" y="42" font-weight="bold" font-size="17" fill="#14532d">統括</text>
-  <text x="32" y="68" fill="#14532d" font-size="14">開発の決まり、AI のスキル、道具の版の決定</text>
-  <text x="32" y="92" fill="#14532d" font-size="13">全部のリポジトリを知っている</text>
+  <text x="32" y="68" fill="#14532d" font-size="14">開発の決まり、AI のスキル</text>
+  <text x="32" y="92" fill="#14532d" font-size="14">道具の版を束ねた npm パッケージ</text>
+  <text x="32" y="118" fill="#14532d" font-size="13">全部のリポジトリを知っている</text>
 
   <!-- サービス -->
-  <rect x="16" y="176" width="448" height="96" rx="10" fill="#eef2f7" stroke="#5b6b82" stroke-width="1.5"/>
-  <text x="32" y="202" font-weight="bold" font-size="17" fill="#374151">サービス (1 つに 1 リポジトリ)</text>
-  <rect x="32" y="216" width="124" height="40" rx="6" fill="#ffffff" stroke="#5b6b82"/>
-  <text x="94" y="241" text-anchor="middle" fill="#374151" font-size="14">サービス A</text>
-  <rect x="178" y="216" width="124" height="40" rx="6" fill="#ffffff" stroke="#5b6b82"/>
-  <text x="240" y="241" text-anchor="middle" fill="#374151" font-size="14">サービス B</text>
-  <rect x="324" y="216" width="124" height="40" rx="6" fill="#ffffff" stroke="#5b6b82"/>
-  <text x="386" y="241" text-anchor="middle" fill="#374151" font-size="14">…</text>
+  <rect x="16" y="200" width="448" height="96" rx="10" fill="#eef2f7" stroke="#5b6b82" stroke-width="1.5"/>
+  <text x="32" y="226" font-weight="bold" font-size="17" fill="#374151">サービス (1 つに 1 リポジトリ)</text>
+  <rect x="32" y="240" width="124" height="40" rx="6" fill="#ffffff" stroke="#5b6b82"/>
+  <text x="94" y="265" text-anchor="middle" fill="#374151" font-size="14">サービス A</text>
+  <rect x="178" y="240" width="124" height="40" rx="6" fill="#ffffff" stroke="#5b6b82"/>
+  <text x="240" y="265" text-anchor="middle" fill="#374151" font-size="14">サービス B</text>
+  <rect x="324" y="240" width="124" height="40" rx="6" fill="#ffffff" stroke="#5b6b82"/>
+  <text x="386" y="265" text-anchor="middle" fill="#374151" font-size="14">…</text>
 
   <!-- 統括を読む -->
-  <path d="M240,176 L240,116" fill="none" stroke="#15803d" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#b)"/>
-  <text x="252" y="150" fill="#15803d" font-size="13">決まりとスキルを読む</text>
+  <path d="M240,200 L240,140" fill="none" stroke="#15803d" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#b)"/>
+  <text x="252" y="174" fill="#15803d" font-size="13">決まりを読み、道具の版に従う</text>
 
   <!-- 部品 -->
-  <rect x="16" y="344" width="214" height="150" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
-  <text x="32" y="370" font-weight="bold" font-size="17" fill="#7c2d12">部品</text>
-  <text x="32" y="398" fill="#7c2d12" font-size="14">共通パッケージ (npm)</text>
-  <text x="32" y="422" fill="#7c2d12" font-size="14">共通のワークフロー</text>
-  <text x="32" y="456" fill="#7c2d12" font-size="13">使う側を知らない</text>
-  <text x="32" y="478" fill="#7c2d12" font-size="13">版を付けて配る</text>
+  <rect x="16" y="368" width="214" height="150" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
+  <text x="32" y="394" font-weight="bold" font-size="17" fill="#7c2d12">部品</text>
+  <text x="32" y="422" fill="#7c2d12" font-size="14">共通パッケージ (npm)</text>
+  <text x="32" y="446" fill="#7c2d12" font-size="14">共通のワークフロー</text>
+  <text x="32" y="480" fill="#7c2d12" font-size="13">使う側を知らない</text>
+  <text x="32" y="502" fill="#7c2d12" font-size="13">版を付けて配る</text>
 
   <!-- 基盤 -->
-  <rect x="250" y="344" width="214" height="150" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
-  <text x="266" y="370" font-weight="bold" font-size="17" fill="#1e3a8a">基盤</text>
-  <text x="266" y="398" fill="#1e3a8a" font-size="14">VPC、DNS、証明書</text>
-  <text x="266" y="422" fill="#1e3a8a" font-size="14">OIDC のプロバイダ</text>
-  <text x="266" y="456" fill="#1e3a8a" font-size="13">サービスを知らない</text>
-  <text x="266" y="478" fill="#1e3a8a" font-size="13">名前の約束で使われる</text>
+  <rect x="250" y="368" width="214" height="150" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="266" y="394" font-weight="bold" font-size="17" fill="#1e3a8a">基盤</text>
+  <text x="266" y="422" fill="#1e3a8a" font-size="14">VPC、DNS、証明書</text>
+  <text x="266" y="446" fill="#1e3a8a" font-size="14">OIDC のプロバイダ</text>
+  <text x="266" y="480" fill="#1e3a8a" font-size="13">サービスを知らない</text>
+  <text x="266" y="502" fill="#1e3a8a" font-size="13">名前の約束で使われる</text>
 
-  <path d="M123,272 L123,340" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
-  <text x="133" y="312" fill="#555" font-size="13">版を選ぶ</text>
-  <path d="M357,272 L357,340" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
-  <text x="367" y="312" fill="#555" font-size="13">上に乗る</text>
+  <path d="M123,296 L123,364" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="133" y="336" fill="#555" font-size="13">版を選ぶ</text>
+  <path d="M357,296 L357,364" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="367" y="336" fill="#555" font-size="13">上に乗る</text>
 
   <!-- テンプレート -->
-  <rect x="16" y="520" width="448" height="64" rx="10" fill="#faf5ff" stroke="#7e22ce" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="32" y="546" font-weight="bold" font-size="17" fill="#581c87">テンプレート</text>
-  <text x="32" y="570" fill="#581c87" font-size="13">リポジトリを作るときに写す元。写したあとは、写した先のもの</text>
+  <rect x="16" y="544" width="448" height="64" rx="10" fill="#faf5ff" stroke="#7e22ce" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="32" y="570" font-weight="bold" font-size="17" fill="#581c87">テンプレート</text>
+  <text x="32" y="594" fill="#581c87" font-size="13">リポジトリを作るときに写す元。写したあとは、写した先のもの</text>
 </svg>
