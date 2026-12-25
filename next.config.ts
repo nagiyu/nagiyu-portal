@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
   transpilePackages: resolveWorkspaceDependencies(),
   // AI エージェントから next dev を起動したときに、サービスのディレクトリへ AGENTS.md と CLAUDE.md を作らせない。エージェント向けの指示はリポジトリ直下に一本化している
   agentRules: false,
-  // 更新を促す指示の書き込みは agentRules と別の設定で、切らないと next dev が AGENTS.md を作る。依存の更新は週次の npm チェックで扱う
+  // 切らないと next dev が、agentRules とは別に、更新の案内を AGENTS.md に書く。next dev と next build が出す脆弱性の通知も一緒に止まるが、脆弱性は週次の npm チェックで見る
   experimental: { agentUpgrade: false },
   // Keep isomorphic-dompurify (and its jsdom dependency) as native Node.js modules
   // to avoid webpack bundling issues with jsdom's __dirname-based CSS file loading
