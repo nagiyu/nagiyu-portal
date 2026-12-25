@@ -6,7 +6,7 @@ sources:
   - src/lib/pageMetadata.ts
   - src/lib/redirects.ts
   - next.config.ts
-sources_hash: e74062004219126cbe1f3fda5b82999a71ec0fd76c91a0e7c5ecdde0c644cb8e
+sources_hash: b00b554eba5d491cf11b73eb507ae541b6464e362adb544185e59ebc9390509f
 ---
 
 # 技術記事一覧画面
@@ -21,12 +21,13 @@ sources_hash: e74062004219126cbe1f3fda5b82999a71ec0fd76c91a0e7c5ecdde0c644cb8e
     - 撤去した記事の旧 URL
     - `/services` と配下
     - `/tech/tags/...` と `/tech/category/...`
+- slug を改めた記事の旧 URL は、ここではなく、その内容を引き継いだ[記事詳細画面](./tech-article.md)へリダイレクトする (同じく 308)
 
 ## 表示するもの
 
 | 部分 | 内容 |
 |---|---|
-| 見出し | 「技術記事」と、サイトの説明の 1 文 |
+| 見出し | 「技術記事」と、公開している記事の内容を伝える 1 文 |
 | 記事一覧 | 見出し「記事一覧」の下に、記事のカードを公開日の新しい順に並べる |
 
 - カードは、題名、概要 (切らない)、公開日、[カテゴリ](../term/category.md)のラベル (あれば)、[タグ](../term/tag.md)(全部) の順。全体が `/tech/{slug}` へのリンクで、下に「記事を読む」の案内が付く
