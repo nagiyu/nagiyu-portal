@@ -23,7 +23,10 @@
     "npm": ">=10.0.0"
   },
   "overrides": {
-    "playwright-core": "$@playwright/test"
+    "playwright-core": "$@playwright/test",
+    "jest-environment-jsdom": {
+      "parse5": "^8.1.1"
+    }
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
